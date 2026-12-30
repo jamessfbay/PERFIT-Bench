@@ -1,0 +1,9 @@
+# Optional offline experiment only (Python 3.13). The public scorer has no pip dependencies.
+numpy==2.6.0
+rank-bm25==0.2.2
+scikit-learn==1.10.0
+scipy==1.18.1
+joblib==1.6.0
+threadpoolctl==3.8.0
+narwhals==2.31.0
+cloudpickle==3.1.3

@@ -2,41 +2,30 @@
 import argparse
 import hashlib
 import json
+import sys
 from pathlib import Path
 
 from . import evaluate
-
-
-def unique_fields(pairs):
-    record = dict(pairs)
-    if len(record) != len(pairs):
-        raise ValueError("Duplicate JSON field")
-    return record
-
-
-def read(path, pins):
-    raw = path.read_bytes()
-    pins.append(hashlib.sha256(raw).hexdigest())
-    for number, line in enumerate(raw.splitlines(), 1):
-        try:
-            yield json.loads(line, object_pairs_hook=unique_fields)
-        except ValueError as error:
-            raise ValueError(f"{path}:{number}: {error}") from error
+from .formats import records
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Compare evidence coverage on a frozen case set.")
+    if sys.argv[1:2] == ["suite"]:
+        from .suite import main as suite_main
+        return suite_main(sys.argv[2:])
+    parser = argparse.ArgumentParser(description="Compare evidence coverage on a frozen case set.",
+                                     epilog="For independent evaluation, see: perfit-bench suite --help")
     for name in ("cases", "baseline", "candidate"):
         parser.add_argument(name, type=Path, help=f"{name} JSONL file")
     parser.add_argument("--check", action="store_true", help="exit 1 for a held candidate")
     args = parser.parse_args()
     inputs = {"cases": args.cases, "baseline": args.baseline, "candidate": args.candidate}
-    pins = []
     try:
-        report = evaluate(*(read(path, pins) for path in inputs.values()))
+        raw = {name: path.read_bytes() for name, path in inputs.items()}
+        report = evaluate(*(records(raw[name], path) for name, path in inputs.items()))
     except (ValueError, OSError) as error:
         parser.error(str(error))
-    report["input_sha256"] = dict(zip(inputs, pins, strict=True))
+    report["input_sha256"] = {name: hashlib.sha256(data).hexdigest() for name, data in raw.items()}
     print(json.dumps(report, sort_keys=True, indent=2))
     return int(args.check and bool(report["blockers"]))
 

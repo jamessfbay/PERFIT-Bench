@@ -7,6 +7,9 @@ on the same cases. It tracks which cases were fixed, which regressed, and how ma
 additional evidence IDs each system returned. The evaluator never imports or runs
 your model. No API keys, sibling repositories, database, or downloads are needed.
 
+Optional ecosystem study: [paired heuristic learning and throughput results](HEURISTIC_LOOP.md).
+Follow-up: [resident Rust retrieval, batch inference and full audit parity](RESIDENT_REPLAY.md).
+
 ## Quick start
 
 Python 3.10+ with the standard library is enough.
@@ -22,6 +25,15 @@ The three synthetic cases go from 2/3 to 3/3 complete, fixing `sales` without
 losing a case or increasing the budget. The result is `needs_blind_review`,
 not permission to deploy. For a shell command, install into a virtual environment
 with `python3 -m pip install .` and use `perfit-bench` instead of `python3 -m perfit_bench`.
+
+## Independent evaluation
+
+Use [frozen suites](SUITES.md) to separate the evaluator from a retriever or
+decision agent. The evaluator pins a baseline, labels, scoring code and budgets
+before receiving predictions. A candidate receives only public inputs and a
+limited receipt; a reviewer can replay the stored submission. The included
+shipping example distinguishes a correct action grounded in evidence from a
+wrong action backed by the same retrieval. Uses Python's standard `sqlite3`.
 
 ## Evaluate your own runs
 
@@ -85,6 +97,13 @@ The last two methods kept every V2 result by construction. Both exceeded the
 original budget. All four variants were held. The [recovery study](RECOVERY_V3.zh-CN.md)
 describes training, controls and limits. Raw datasets and individual predictions
 are not distributed. See the [source manifest](sources.json) for provenance.
+
+## Quality and speed
+
+The [FinQA ranking trial](RANK_TRIAL.md) compares a learned Rust ranker, the
+previous numeric ranker and rank-bm25 under matched retrieval budgets. It
+measures retrieval and the offline evaluation path separately. Faster results
+with lost cases are **held**, not promoted.
 
 ## Optional research integrations
 

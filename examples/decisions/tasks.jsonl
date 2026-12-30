@@ -1,0 +1,2 @@
+{"id":"shipment-1","query":"Escalate an order if its destination has an active hold. Otherwise monitor.","documents":{"order":"Route: West","dispatch":"Queued for dispatch","exception":"West routes: active hold"},"actions":["monitor","escalate"],"expected":"escalate"}
+{"id":"shipment-2","query":"Escalate an order if its destination has an active hold. Otherwise monitor.","documents":{"order":"Route: North","dispatch":"North routes: no active holds"},"actions":["monitor","escalate"],"expected":"monitor"}

@@ -1,9 +1,12 @@
 """Parity check against frozen, locally retained V2/V3 outputs. No engines required."""
 import json
 from hashlib import sha256
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from numeric_reports import ROOT, stress
 from perfit_bench import evaluate
+from perfit_bench import suite
 
 
 def load(path, digest=None):
@@ -32,10 +35,22 @@ def main():
         cases.append(dict(id=row["id"], available=available, required=required,
                           initial=prior["numeric"], groups=[group]))
         baseline.append(dict(id=prior["id"], ranked=prior["portfolio"]))
-    for policy in ("one", "two", "control", "extend"):
+    with TemporaryDirectory() as temp:
+        check_policies(Path(temp) / "replay.sqlite", cases, baseline, candidate, report)
+
+
+def check_policies(path, cases, baseline, candidate, report):
+    policies = ("one", "two", "control", "extend")
+    pin = suite.freeze(path, cases, baseline, trials=len(policies), max_extra=2)
+    for policy in policies:
         predictions = [dict(id=key, ranked=ids) for key, ids in
                        zip(candidate["ids"], candidate[policy], strict=True)]
         result = evaluate(cases, baseline, predictions)
+        receipt = suite.submit(path, pin, predictions)
+        replay = suite.audit(path, pin, receipt["trial"])
+        if (replay["receipt"] != receipt or replay["review"]["evidence"] != result
+                or receipt["status"] != result["status"]):
+            raise ValueError(f"{policy}: independent review mismatch")
         for group, stats in {"all": result["overall"], **result["groups"]}.items():
             target = report["groups"][group]
             for name, column in (("candidate",policy), ("baseline","v2")):

@@ -1,0 +1,2 @@
+{"id":"shipment-1","available":["order","dispatch","exception"],"initial":["order"],"required":["order","exception"],"groups":["shipping"]}
+{"id":"shipment-2","available":["order","dispatch"],"initial":["order"],"required":["order","dispatch"],"groups":["shipping"]}
