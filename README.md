@@ -38,6 +38,28 @@ limited receipt; a reviewer can replay the stored submission. The included
 shipping example distinguishes a correct action grounded in evidence from a
 wrong action backed by the same retrieval. Uses Python's standard `sqlite3`.
 
+### Development FinQA probe judge
+
+Run `python3 -I dev_probe_judge.py DATASET_PATH SHA256 < submission.json` with
+Python 3.11+ and the lowercase SHA-256 of the exact FinQA JSON array file.
+This offline scorer has no production or policy promotion authority.
+
+Stdin is one JSON object with exactly `indices` (nonempty, unique, zero-based),
+`plans` (one per index, in order), and `policies` (active, trial, parent).
+Each policy maps all six scopes (`available_total`, `none`, `single`, `pair`,
+`dense_context`, `dense`) to actions. Each plan has exactly `scope`, `paths`
+(rankings for `adaptive`, `keep`, `lead`, `total`, `lexical`, `adjacent`), and
+`submitted` (the three `paths[policy[scope]]` rankings in policy order).
+Rankings preserve `keep` (at most five IDs) and append at most one ID.
+IDs must be unique within a ranking: `text_N` indexes pre- then post-text,
+and `table_N` indexes table rows, both from zero.
+
+Stdout is one JSON receipt: `submission` hashes the raw stdin bytes with
+SHA-256; each entry in `rows` contains `scope`, three ordered `arms` scores,
+and `hits` by action. Scores are 1 only for complete coverage of the row's
+nonempty `qa.gold_inds` keys, otherwise 0. Invalid input exits nonzero without
+a receipt.
+
 ## Evaluate your own runs
 
 Use three UTF-8 JSON Lines files. Supply the trusted case list separately from
