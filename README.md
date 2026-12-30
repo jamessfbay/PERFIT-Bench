@@ -1,5 +1,8 @@
 # PERFIT-Bench | Offline pilot, 2026-12-29
 
+See the [seven-stage heuristic learning replay](HEURISTICS.zh-CN.md) for
+per-phase metrics, the standalone acceptance check and historical business feedback.
+
 For the separate 37-source catalog and follow-up BI, LLM-KG and PERFITRSI experiments, see [catalog evaluation](CATALOG.zh-CN.md).
 
 These are local measurements, not production outcomes or a leaderboard.
