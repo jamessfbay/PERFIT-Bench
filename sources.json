@@ -1,0 +1,30 @@
+{
+  "retail.zip": {
+    "url": "https://archive.ics.uci.edu/static/public/352/online+retail.zip",
+    "sha256": "f5385cbb54bbebf7196389109c6b0621faab0c304e3702548165e71c84aede8b"
+  },
+  "Solicitation.json": {
+    "url": "https://data.cityofnewyork.us/resource/dg92-zbpx.json?%24select=request_id%2Cstart_date%2Cagency_name%2Cshort_title%2Ctype_of_notice_description%2Ccategory_description%2Cpin%2Cdue_date%2Ccontract_amount&%24where=section_name%3D%27Procurement%27%20AND%20type_of_notice_description%3D%27Solicitation%27%20AND%20pin%20IS%20NOT%20NULL%20AND%20start_date%20%3E%3D%20%272024-01-01%27%20AND%20start_date%20%3C%20%272025-07-01%27&%24order=start_date%2Crequest_id&%24limit=50000",
+    "sha256": "0d5aa397c16f316f938311c9ef30830a0b1bb1373890d256643a07efde800029"
+  },
+  "Award.json": {
+    "url": "https://data.cityofnewyork.us/resource/dg92-zbpx.json?%24select=request_id%2Cstart_date%2Cagency_name%2Cshort_title%2Ctype_of_notice_description%2Ccategory_description%2Cpin%2Cdue_date%2Ccontract_amount&%24where=section_name%3D%27Procurement%27%20AND%20type_of_notice_description%3D%27Award%27%20AND%20pin%20IS%20NOT%20NULL%20AND%20start_date%20%3E%3D%20%272024-01-01%27%20AND%20start_date%20%3C%20%272026-09-01%27&%24order=start_date%2Crequest_id&%24limit=50000",
+    "sha256": "3cf12e46d24728f4f3ecc28d2563b73ba21ec2738f88174802fac1c5dc6994fb"
+  },
+  "swe-tree.json": {
+    "url": "https://huggingface.co/api/datasets/SWE-bench-Live/MultiLang/tree/main?recursive=true",
+    "sha256": "bdd8cb8d4cbc4e2c0c734df611e219578bd0d64e92dc1078720813a3f714db93"
+  },
+  "rust.parquet": {
+    "url": "https://huggingface.co/datasets/SWE-bench-Live/MultiLang/resolve/main/data/rust-00000-of-00001.parquet",
+    "sha256": "42097b013467b0cf63190d31049d0ff3f5e153230e4b79f8b79391adaa5fb68f"
+  },
+  "ts.parquet": {
+    "url": "https://huggingface.co/datasets/SWE-bench-Live/MultiLang/resolve/main/data/ts-00000-of-00001.parquet",
+    "sha256": "32098bfacdf9c0cbc8b27ff887e7105e514741e5beecba5af993f258c8b9a516"
+  },
+  "validate-even-dimensions-with-codec.ts": {
+    "url": "https://raw.githubusercontent.com/remotion-dev/remotion/e6563480623e4e48d23a2fd6b8060cd46f1a01e0/packages/renderer/src/validate-even-dimensions-with-codec.ts",
+    "sha256": "603db4dcbf410ab3b11affc4c783716ea65865e2d911628aadef556d4705b825"
+  }
+}

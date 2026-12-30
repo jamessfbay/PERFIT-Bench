@@ -1,0 +1,26 @@
+{
+  "finqa-dev.json": {
+    "url": "https://raw.githubusercontent.com/czyssrs/FinQA/main/dataset/dev.json",
+    "sha256": "a847fb7e0d61a3125a1e2909852df6b89f1ee64d2c5ff1bf689e332214deee51"
+  },
+  "ph.zip": {
+    "url": "https://www.kaggle.com/api/v1/datasets/download/rightaichoice/product-hunt-graveyard-2026",
+    "sha256": "b249f79875a333f77a9e9d6c43cf0bcb72e3b30a746186eaee445d5eeaa30876"
+  },
+  "retail-ii.zip": {
+    "url": "https://archive.ics.uci.edu/static/public/502/online+retail+ii.zip",
+    "sha256": "572e36277c2390fbfde10664750731e0a86f55e33470d91919085f0408e67bfb"
+  },
+  "radar-manifest.json": {
+    "url": "https://huggingface.co/datasets/686f6c61/radar-huggingface-dataset/resolve/66a23747571639a375f1430ff49d852911f3b134/manifest.json",
+    "sha256": "20817791660621e15b7f7cda18910b9b77c96e8ff83690c1a632fd0ccddce1eb"
+  },
+  "metrics.parquet": {
+    "url": "https://huggingface.co/datasets/686f6c61/radar-huggingface-dataset/resolve/66a23747571639a375f1430ff49d852911f3b134/metrics.parquet",
+    "sha256": "2cd2728fd1b3853a820e32843956816693bf30503621c7d6df01cb1cba574ed6"
+  },
+  "models.parquet": {
+    "url": "https://huggingface.co/datasets/686f6c61/radar-huggingface-dataset/resolve/66a23747571639a375f1430ff49d852911f3b134/models.parquet",
+    "sha256": "c9c19f6b3296be82d1eb461276df9b667b7a2569e6a314a188b01c8988766bb9"
+  }
+}
