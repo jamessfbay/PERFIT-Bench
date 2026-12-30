@@ -15,6 +15,9 @@ data, audit fixed-capacity results and replay authorized offline decisions.
 [Hotel transfer test](HOTEL_TRIAL.md): a later quarter reversed the validation
 result. Trace the change to the allocation of a shared review budget.
 
+[Adaptive decisions](ADAPTIVE_TRIAL.md): audit monthly strategy changes,
+capacity floors, prehistory, randomized action value and verification latency.
+
 [Business triage pilot](OPERATIONS.md): compare pre-call marketing and churn
 rankings under the same review budget, with offline learning and stability checks.
 
