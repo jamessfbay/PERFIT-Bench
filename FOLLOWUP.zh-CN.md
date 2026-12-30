@@ -42,6 +42,34 @@ PERFITRSI 对比前后两版：113 题改善、24 题退步，错误 466 → 377
 .venv/bin/python verify_numeric.py
 ```
 
+## 表格前文补位实验：暂不启用
+
+在开发集比较不同替换位置后，选择只替换第五位正文。候选必须已命中表格数据行，且前文不在候选中。FinQA 单页适配器把表格前最后一段非空白文本作为前文（末段为空则跳过）。它可能并非表格说明。检索组件只接收页内 ID、表格关系和冻结的候选顺序，不传答案或金标。
+
+| 题组 | 题数 | 数值版 | 补位版 | 修复 | 退步 |
+|---|---:|---:|---:|---:|---:|
+| 开发 | 883 | 666 | 674 | 9 | 1 |
+| 压力测试 | 6,223 | 4,458 | 4,508 | 71 | 21 |
+| 其中表格 | 3,901 | 2,919 | 2,919 | 0 | 0 |
+| 其中混合 | 868 | 352 | 415 | 71 | 8 |
+| 其中正文 | 1,454 | 1,187 | 1,174 | 0 | 13 |
+| 与开发及公开测试集发行人代码不同的子集 | 210 | 158 | 157 | 0 | 1 |
+
+沿用已评测的训练分区压力集，不能视为新盲测。最后一行按题目 ID 的首段区分 18 个发行人代码，和上面三类有重叠。1,939 题更换第五位，混合题从 40.55% 到 47.81%，但纯正文下降，其他发行人子集也少一题。金标类型只能用于事后评价，不能用它选择线上算法。
+
+本次事后增加离线筛选规则：总体须有净改善，每个必查分组须有数据且无净退步。该检查不修改 NOX，也不代表生产审批。本次结果为 `hold`。逐题变化见本地 results/context-stress.json 的 before、after、numeric 和 context 字段。
+
+先复现上一节的 numeric-dev 和 numeric-stress，再执行下列命令。context-v1.lock.json 同时固定代码、数据与两份候选列表。只有新实验才在开发集后执行一次 freeze。
+
+```bash
+.venv/bin/python -m unittest test_context
+.venv/bin/python context_reports.py dev
+.venv/bin/python context_reports.py stress
+.venv/bin/python check_context.py
+# Optional: exit 2 when a group regresses or is missing.
+.venv/bin/python check_context.py --require-pass
+```
+
 ## 商机：先核对身份，不按网站状态判决
 
 [Haxzie 发布记录 v2](https://www.kaggle.com/datasets/haxzie/producthunt-2023-launches) 与 [RightAIChoice 站点探测](https://www.kaggle.com/datasets/rightaichoice/product-hunt-graveyard-2026) 只用于离线关联。下载入口为 https://www.kaggle.com/api/v1/datasets/download/haxzie/producthunt-2023-launches?datasetVersionNumber=2 。摘要见 launches.py。BI 按发布 ID、slug、规范名称、创建或推荐月份对齐，忽略快照点赞和评论数，遇到歧义不自动合并。
