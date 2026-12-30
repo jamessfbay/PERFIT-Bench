@@ -12,6 +12,12 @@ Optional ecosystem study: [paired heuristic learning and throughput results](HEU
 [Business triage pilot](OPERATIONS.md): compare pre-call marketing and churn
 rankings under the same review budget, with offline learning and stability checks.
 
+[Randomized email study](EMAIL_TRIAL.md): estimate incremental spend versus
+no contact and versus a random audience at the same contact budget.
+
+[Criteo conversion benchmark](ADS_TRIAL.md): a noncommercial study of
+fixed-capacity response and uplift rankings, including a paired comparison.
+
 [Minimal intervention learning](INTERVENTION.md): grade guided recovery separately
 from unaided transfer, with an offline Rust/TypeScript localization pilot.
 Follow-up: [resident Rust retrieval, batch inference and full audit parity](RESIDENT_REPLAY.md).
