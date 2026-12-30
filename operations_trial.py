@@ -1,17 +1,21 @@
 """Fixed-capacity, offline business triage. The holdout cannot choose a policy."""
 import argparse
 from collections import defaultdict
+from functools import lru_cache
 import hashlib
 import json
 import math
 from pathlib import Path
-import sys
 
 import operations_data
 
 ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT.parent / "BI/services/api"))
-from app import operations_rank
+
+@lru_cache(maxsize=1)
+def default_ranker():
+    from email_trial import component
+    return component(ROOT.parent / "BI/services/api/app/operations_rank.py")
+
 
 FIELDS = {
     "bank": [
@@ -68,21 +72,21 @@ def capacity(scores, labels):
                 cutoff_group=size, cutoff_slots=take)
 
 
-def predict(name, train, features, policy):
+def predict(name, train, features, policy, ranker=None):
     if policy == "incumbent":
         if name == "bank":
             return [x["success"] for x in features]
         return [x["complaints"] for x in features]
-    return operations_rank.fit_predict(train, features, fields=policy["fields"],
-                                       smoothing=policy["smoothing"])
+    return (ranker or default_ranker()).fit_predict(
+        train, features, fields=policy["fields"], smoothing=policy["smoothing"])
 
 
-def choose(name, train, validation):
+def choose(name, train, validation, ranker=None):
     features, labels = zip(*validation, strict=True)
     policies = [dict(fields=fields, smoothing=k) for fields in FIELDS[name] for k in (5, 50)]
     trials = []
     for policy in ["incumbent", *policies]:
-        scores = predict(name, train, list(features), policy)
+        scores = predict(name, train, list(features), policy, ranker)
         result = capacity(scores, labels)
         trials.append(dict(policy=policy, hits=result["expected_hits"]))
     # On ties keep the simpler incumbent. Freeze before opening the holdout.
@@ -142,7 +146,7 @@ def main():
     parser.add_argument("--register", action="store_true", help="Record aggregate shadow results in local KEE")
     args = parser.parse_args()
     versions = {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in
-                map(Path, (__file__, operations_rank.__file__, operations_data.__file__))}
+                map(Path, (__file__, default_ranker().__file__, operations_data.__file__))}
     reports = {name: evaluate(name, operations_data.load(name)) for name in FIELDS}
     body = dict(versions=versions, reports=reports, production_authorized=False)
     if args.register:

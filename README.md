@@ -18,6 +18,17 @@ no contact and versus a random audience at the same contact budget.
 [Criteo conversion benchmark](ADS_TRIAL.md): a noncommercial study of
 fixed-capacity response and uplift rankings, including a paired comparison.
 
+[Retention call trial](RETENTION_TRIAL.md): test whether targeting likely
+responders retains more customers than targeting likely churners. NOX
+recomputes the reported effects from aggregate counts before deciding.
+
+[Predictive accuracy review](ACCURACY_TRIAL.md): a frozen tree ensemble
+versus previous rankers across four datasets, with paired uncertainty,
+separate intervention checks and review-only lessons.
+
+[Founder pilot check](FOUNDER_TRIAL.md): replay repeat-order thresholds
+against later cohorts without conflating orders, net revenue or startup success.
+
 [Minimal intervention learning](INTERVENTION.md): grade guided recovery separately
 from unaided transfer, with an offline Rust/TypeScript localization pilot.
 Follow-up: [resident Rust retrieval, batch inference and full audit parity](RESIDENT_REPLAY.md).
