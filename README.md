@@ -8,6 +8,9 @@ additional evidence IDs each system returned. The evaluator never imports or run
 your model. No API keys, sibling repositories, database, or downloads are needed.
 
 Optional ecosystem study: [paired heuristic learning and throughput results](HEURISTIC_LOOP.md).
+
+[Minimal intervention learning](INTERVENTION.md): grade guided recovery separately
+from unaided transfer, with an offline Rust/TypeScript localization pilot.
 Follow-up: [resident Rust retrieval, batch inference and full audit parity](RESIDENT_REPLAY.md).
 
 ## Quick start

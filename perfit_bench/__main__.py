@@ -10,6 +10,9 @@ from .formats import records
 
 
 def main():
+    if sys.argv[1:2] == ["mil"]:
+        from .mil import main as mil_main
+        return mil_main(sys.argv[2:])
     if sys.argv[1:2] == ["suite"]:
         from .suite import main as suite_main
         return suite_main(sys.argv[2:])
