@@ -9,6 +9,9 @@ your model. No API keys, sibling repositories, database, or downloads are needed
 
 Optional ecosystem study: [paired heuristic learning and throughput results](HEURISTIC_LOOP.md).
 
+[Business decision routing](DECISION_ROUND.md): select a ranker on validation
+data, audit fixed-capacity results and replay authorized offline decisions.
+
 [Business triage pilot](OPERATIONS.md): compare pre-call marketing and churn
 rankings under the same review budget, with offline learning and stability checks.
 
