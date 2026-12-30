@@ -1,0 +1,3 @@
+{"id":"sales","available":["header","row","note"],"required":["row","note"],"initial":["row"],"groups":["mixed"]}
+{"id":"fees","available":["fees","date"],"required":["fees"],"initial":["fees"],"groups":["table"]}
+{"id":"margin","available":["a","b","c"],"required":["a","b"],"initial":["a"],"groups":["table"]}

@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "perfit-bench"
+version = "0.1.0"
+description = "Paired evidence retrieval benchmarks with regression and budget checks"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+perfit-bench = "perfit_bench.__main__:main"
+
+[project.urls]
+Repository = "https://github.com/jamessfbay/PERFIT-Bench"
+
+[tool.setuptools]
+packages = ["perfit_bench"]

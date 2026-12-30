@@ -3,3 +3,10 @@ data/
 results/
 __pycache__/
 target/
+.env
+.env.*
+*.egg-info/
+dist/
+build/
+.DS_Store
+*.pyc

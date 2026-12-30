@@ -4,6 +4,10 @@ edition = "2024"
 version = "0.1.0"
 publish = false
 
+[[bin]]
+name = "perfit-passage-eval"
+path = "../../src/main.rs"
+
 [dependencies]
-llm-kg = { path = "../LLM-KG" }
+llm-kg = { path = "../../../LLM-KG" }
 serde_json = "1"

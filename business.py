@@ -7,8 +7,6 @@ from pathlib import Path
 import re
 import zipfile
 
-from python_calamine import CalamineWorkbook
-
 ROOT = Path(__file__).resolve().parent
 
 
@@ -18,6 +16,8 @@ def save(name, report):
 
 
 def retail(year=2011):
+    from python_calamine import CalamineWorkbook
+
     sources = {2011: ("retail.zip", "Online Retail.xlsx"), 2010: ("retail-ii.zip", "online_retail_II.xlsx")}
     name, workbook = sources[year]
     with zipfile.ZipFile(ROOT / "data" / name) as archive:
