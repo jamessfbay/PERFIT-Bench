@@ -18,6 +18,30 @@
 
 PERFITRSI 对比前后两版：113 题改善、24 题退步，错误 466 → 377，下降 19.10%，未达减半。只读检索可选用新版，不能据此降低 NOX 的放行门槛。正文子集净减五题，未见发行人样本小，需更多外部验证。后续如分析公开测试失败题，不得再把本批作为未见盲测。
 
+## 补充实验：数值问题的同预算重排
+
+基线是上一轮冻结的 ReportIndex，而非原始行检索。候选保留原始前五，再补入深度 12 的匹配项，去重后按是否包含数值稳定重排，截断到基线实际条数。每题展示预算相同，但多做一次查询，未验证延迟收益。只用于数值类问题，不能代替原始来源核验。
+
+开发集上第一版 665/883；修正表格内类似年份的股数被降权后 666/883。固定代码和数据摘要后，使用 [FinQA train.json](https://github.com/czyssrs/FinQA/blob/0f16e2867befa6840783e58be38c9efb9229d742/dataset/train.json) 做补充压力测试。6,251 题中去掉与开发或公开测试分区同文件名、同规范化页面或同规范化问题的 28 题。未隔离发行人，来自同一数据集的训练分区，不是独立盲测。评估前五条是否包含全部标注证据，不评估答案或决策正确性。
+
+| 数据 | 基线 | 数值重排 | 修复 | 退步 |
+|---|---:|---:|---:|---:|
+| 开发 883 | 603 | 666 | 67 | 4 |
+| 补充 6,223 | 4,137 | 4,458 | 394 | 73 |
+| 其中表格 3,901 | 2,623 | 2,919 | 296 | 0 |
+| 表格与正文 868 | 353 | 352 | 54 | 55 |
+| 正文 1,454 | 1,161 | 1,187 | 44 | 18 |
+
+补充集从 66.48% 到 71.64%，提升 5.16 个百分点；1,692 题两版都没找齐。混合题没有净改善，数值可能挤掉单位、定义或限定条件。题组是依据金标的事后统计，不能用于线上路由。保持默认算法不变，下一轮应在新的发行人留出集检验注释保留策略。
+
+将固定版本的 train.json 下载到 data/finqa-train.json，先完成下方开发集复现。在 Rust 1.98 和 Python 环境中运行以下命令。仓库已保存 results/numeric-v1.lock.json，勿重建覆盖；逐题明细留在本地。
+
+```bash
+.venv/bin/python numeric_reports.py dev
+.venv/bin/python numeric_reports.py stress
+.venv/bin/python verify_numeric.py
+```
+
 ## 商机：先核对身份，不按网站状态判决
 
 [Haxzie 发布记录 v2](https://www.kaggle.com/datasets/haxzie/producthunt-2023-launches) 与 [RightAIChoice 站点探测](https://www.kaggle.com/datasets/rightaichoice/product-hunt-graveyard-2026) 只用于离线关联。下载入口为 https://www.kaggle.com/api/v1/datasets/download/haxzie/producthunt-2023-launches?datasetVersionNumber=2 。摘要见 launches.py。BI 按发布 ID、slug、规范名称、创建或推荐月份对齐，忽略快照点赞和评论数，遇到歧义不自动合并。

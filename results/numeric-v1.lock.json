@@ -1,0 +1,18 @@
+{
+  "files": {
+    "PERFIT-Bench/compare_reports.py": "067b5cff836866c63458db2f20e920500233a99384047522f1c189519106d8a8",
+    "PERFIT-Bench/src/main.rs": "ff25b06436249280a4d200d099cb447c57a701dba5be1818cd0c8f132ef48b29",
+    "PERFIT-Bench/Cargo.lock": "07bab2bd956ca3a89c88006634b7811a68a6d16285b1eab1f73d54185643e583",
+    "LLM-KG/src/report.rs": "b958a19cc8ec6c60a4d43e8ceabc1fc11c241e428289bf287ef9b1af76bbe1d6",
+    "LLM-KG/src/lib.rs": "5ebfd47699fffe6795b6eab711d1288ea3e9286bffa5baf3c2baabc61499945c",
+    "LLM-KG/src/ranking.rs": "8a894891c0a9d15552f9578d148645599f82f9823814e9e9696f94de9b8a55df",
+    "PERFIT-Bench/numeric_reports.py": "bd8e99228ed66bc454ba6185f460d7f7075a095d1733b1fd9c0fd8e61fbf0468",
+    "LLM-KG/examples/numeric_report.rs": "8ff746866383fbb6580a5a44c40055705e33b91433bbb894cc6e8f0ef18c255b",
+    "LLM-KG/Cargo.lock": "7442655e6b8d10452320578950d99c206bdeb48fdf08750cd2ebabffe29dfcb2"
+  },
+  "datasets": {
+    "dev": "a847fb7e0d61a3125a1e2909852df6b89f1ee64d2c5ff1bf689e332214deee51",
+    "test": "831dbfb2e785dbc227f895ce3f24046433467aec67b09db2bd6ac7692a8a30dc",
+    "train": "49f237eb9779b569473b26b08048867d04635a7cc39ad6a7a5664c55bb428db6"
+  }
+}
