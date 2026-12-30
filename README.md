@@ -9,6 +9,9 @@ your model. No API keys, sibling repositories, database, or downloads are needed
 
 Optional ecosystem study: [paired heuristic learning and throughput results](HEURISTIC_LOOP.md).
 
+[Business triage pilot](OPERATIONS.md): compare pre-call marketing and churn
+rankings under the same review budget, with offline learning and stability checks.
+
 [Minimal intervention learning](INTERVENTION.md): grade guided recovery separately
 from unaided transfer, with an offline Rust/TypeScript localization pilot.
 Follow-up: [resident Rust retrieval, batch inference and full audit parity](RESIDENT_REPLAY.md).
