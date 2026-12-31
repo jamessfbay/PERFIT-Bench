@@ -1,0 +1,66 @@
+{
+  "crunchbase": {
+    "slug": "yanmaksi/big-startup-secsees-fail-dataset-from-crunchbase",
+    "version": 1,
+    "updated": "2023-01-22T19:14:28.773Z",
+    "license": "Community Data License Agreement - Sharing - Version 1.0",
+    "sha256": "22aeb826c5bc8dcfe219b746ca4b3b69a355c1f6aa117b2e17aed6cb44775c14",
+    "member": "big_startup_secsees_dataset.csv",
+    "csv_sha256": "3d3a8f386f1cd64e65b6f7a4cb57b464d5ed448202c0df45d9f80645d70e2354",
+    "bytes": 10942450,
+    "rows": 66368,
+    "cuts": [
+      2007,
+      2010,
+      2013
+    ]
+  },
+  "startup": {
+    "slug": "manishkc06/startup-success-prediction",
+    "version": 1,
+    "updated": "2020-09-16T19:14:49.793Z",
+    "license": "CC0: Public Domain",
+    "sha256": "d837cab1a8bf9cd606b01332ad7b487abb80c1982ed1f01eefd88624dc4957ba",
+    "member": "startup data.csv",
+    "csv_sha256": "48fb89d773ad5552511f61561a4a3d7f01b94224ecfaaec40dd719b6db1d998c",
+    "bytes": 210063,
+    "rows": 923,
+    "cuts": [
+      2005,
+      2008,
+      2010
+    ]
+  },
+  "yc": {
+    "slug": "joebeachcapital/startups",
+    "version": 1,
+    "updated": "2023-08-15T01:33:39.22Z",
+    "license": "CC BY-SA 4.0",
+    "sha256": "1fbc167bcecdb6f52ef5fa0592fb380cecdd15f2aa7f565bc3de684a62480fc5",
+    "member": "Startups.csv",
+    "csv_sha256": "0c417a44f9e1ac2cb9533ae734dd679b40964b1c8071e9aaea76614924654355",
+    "bytes": 362682,
+    "rows": 688,
+    "cuts": [
+      2011,
+      2012,
+      2013
+    ]
+  },
+  "ph": {
+    "slug": "rightaichoice/product-hunt-graveyard-2026",
+    "version": 3,
+    "updated": "2026-07-28T10:35:15.247Z",
+    "license": "Attribution 4.0 International (CC BY 4.0)",
+    "sha256": "b249f79875a333f77a9e9d6c43cf0bcb72e3b30a746186eaee445d5eeaa30876",
+    "member": "ph-graveyard-2026.csv",
+    "csv_sha256": "22a07175858b728bfd7be7eccd86fa841de0a6c3fd2bea009e1ac58b56d8fe18",
+    "bytes": 253302,
+    "rows": 2291,
+    "cuts": [
+      202401,
+      202407,
+      202501
+    ]
+  }
+}

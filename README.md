@@ -7,6 +7,8 @@ on the same cases. It tracks which cases were fixed, which regressed, and how ma
 additional evidence IDs each system returned. The evaluator never imports or runs
 your model. No API keys, sibling repositories, database, or downloads are needed.
 
+The optional [venture snapshot study](VENTURE.md) fetches four pinned public datasets and supports offline replay.
+
 Optional ecosystem study: [paired heuristic learning and throughput results](HEURISTIC_LOOP.md).
 
 [Business decision routing](DECISION_ROUND.md): select a ranker on validation
