@@ -42,3 +42,14 @@ founder details, funding history, votes or event timestamps enter the worker.
 To replay aggregate results in the sibling workspace run
 `bash scripts/check-venture.sh --offline` from CTOLoopRust. The sampling,
 metrics and limitations are in its `docs/VENTURE_STUDY.md`.
+
+## Dated filings
+
+`python3 -I -B formd_history.py` downloads and checks the public Weio
+[Form D offerings snapshot](https://huggingface.co/datasets/weio-ops/sec-form-d/tree/4c185803226e8adb1891935e8fa452e1a6d06357)
+(CC BY 4.0 per publisher). Use `--offline` to check cached bytes only.
+The downstream study derives a 90-day D/A workload label from SEC filing
+dates, with separate issuer partitions. No personal data or raw filing rows
+are included in the report. See CTOLoopRust `docs/DISCLOSURE_TRIAL.md` for
+selection, exclusions and reproduction. The earlier exit and product
+snapshot studies remain separate.
