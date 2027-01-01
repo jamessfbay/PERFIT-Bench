@@ -1,5 +1,7 @@
 """Replay a fixed, local decision campaign; grants are test fixtures, not production IAM."""
 import argparse
+from copy import copy
+from functools import cache
 import json
 from pathlib import Path
 
@@ -17,7 +19,21 @@ AS_OF = 1798675200
 READER = "offline-review"
 
 
-def replay(batch, routing, router, root=ROOT / "results"):
+@cache
+def replay_adapters():
+    # Cache code only. Other studies import the campaign pins without
+    # necessarily having either of these adjacent adapters installed.
+    return (component(ROOT.parent / "LLM-CLAW/tools/replay_receipts.py"),
+            component(ROOT.parent / "LLM-MemShare/tools/replay_grants.py"))
+
+
+def replay(batch, routing, router, root=ROOT / "results", *, optimized=True):
+    # Only this immutable historical campaign has a fixed clock and generates
+    # all its grants internally. Keep the supplied batch unchanged for live use.
+    if optimized:
+        receipts, fixtures = replay_adapters()
+        batch = copy(batch)
+        batch.verify = receipts.reader(batch.verify)
     blobs, items, grants, historical = {}, [], [], {}
     for kind, pin in PINS.items():
         raw = (root / kind / (pin + ".json")).read_bytes()
@@ -32,6 +48,9 @@ def replay(batch, routing, router, root=ROOT / "results"):
                               observed_at=AS_OF-1, expires_at=AS_OF+1)]))
             grants.append(dict(case=case, scope=kind, recipient=READER, receipt=pin,
                                revoked=False, expires_at=AS_OF+1))
+    if optimized:
+        grants = fixtures.snapshot(grants, batch.allowed)
+        batch.allowed = fixtures.permits
     results = batch.run(items, fetch=blobs.__getitem__, grants=lambda: grants,
                         recipient=READER, clock=lambda: AS_OF)
     decisions = {r["case"]: r for r in results}

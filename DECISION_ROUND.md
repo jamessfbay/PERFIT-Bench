@@ -52,3 +52,30 @@ requests. A risk ranking does not estimate the benefit of contacting someone.
 Telecom still fails the stricter replication gate (lower bound zero). Founder
 pilot tests use synthetic inputs and are excluded from these totals. The
 NOX tools/operations README describes separate local batch reviews.
+
+## Paired performance and overlap report
+
+Run `.venv/bin/python -IB ../BI/scripts/decision_performance.py` from
+PERFIT-Bench with the five existing aggregate receipts. It alternates the
+reference and optimized paths in five warmup pairs and 50 measured pairs.
+Every run must match the original complete decision digest. The report also
+checks six fault scenarios on the original NOX batch. Use
+`.venv/bin/python -IB ../BI/scripts/test_decision_performance.py` to verify
+decision parity, per-run verification counts and research summaries.
+
+Only the historical path indexes its own immutable test grants. Each
+fixture is validated by the original policy. Invalid or revoked fixtures
+abort index construction. Production and mutable callback checks retain the
+original before-read and before-release policy. The receipt reader uses
+the exact bytes and expected pin, keeps at most five bodies inside a single
+replay and is discarded on return. This reduces strict parses from 16 to 5.
+The local second run reduced median time from 4.93 to 3.01 ms and nearest-rank
+p95 from 5.21 to 3.27 ms. This is offline Python timing on one host.
+
+On the [Criteo research benchmark](ADS_TRIAL.md) each policy selected 279,552
+records. Their intersection was 276,464, leaving only 3,088 exclusive to each
+policy and 282,640 distinct records in total. The direct comparison interval
+includes zero. Treat the two requests as related replication work. Do not add
+their projected audiences or infer a superior policy, sales or profit.
+The BI report keeps spend, retention, conversions and ranking hits separate.
+All ten historical decisions were preserved.
