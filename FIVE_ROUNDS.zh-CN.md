@@ -1,38 +1,38 @@
-# 五轮启发式自动进化：保留 V2 对照
+# Five rounds of heuristic evolution with V2 as control
 
-**已停止：5/5。** 无后续调度，未授权生产、未覆盖 V2，五个影子候选都为 HOLD。这里只进化补证路由，不更新模型、审批门槛、缺口阈值或商业排序。
+**Stopped at 5/5.** All five shadow candidates remain on HOLD. No further runs are scheduled. V2 remains intact and production is unauthorized. Only supplemental retrieval routing evolved. Models, approval criteria, gap thresholds and commercial rankings stayed fixed.
 
-## 实验边界
+## Scope
 
-沿用 [V2 评测](HEURISTICS.zh-CN.md) 和相同 Numeric 证据 ID。开发 883 题，压力集 6,223 题，压力集已用过，不是新盲测。命中表示返回的片段包含全部标注证据 ID，不代表答案正确。每题最多多返回一条材料，追加条数不是模型费用或计算时间。
+Reuse the [V2 evaluation](HEURISTICS.zh-CN.md) and Numeric evidence IDs on 883 development questions and 6,223 previously used stress questions. This is a replay. A hit covers every annotated evidence ID and says nothing about answer accuracy. Allow one extra passage per question. Counts measure neither model fees nor time.
 
-每轮在上一轮规则之上搜索一个条件覆盖；新规则优先。条件只使用问题和文档结构，不使用发行人 ID 或金标。NOX 为保留、表前文、合计、词项、相邻行五种动作生成候选。每轮主搜索枚举 2,810 个条件与动作组合，五轮共 14,050 次候选比较，不是 14,050 条不同规则。规则命中至少 16 个训练样本；训练目标是 35 × 净增命中数 − 追加量变化。限制单轮损失、分组退步及预算；没有正收益就不新增规则。允许零损失、净省至少 25 条的节约型规则。PERFITRSI 复核开发配对；KEE 记录版本，不晋级。
+Search one conditional override per round, newest first, using question and document structure without issuer IDs or gold labels. NOX proposes keeping the result or adding a table preamble, total, term match or adjacent row. Compare 2,810 condition/action combinations per round for 14,050 comparisons, including repeats. Require at least 16 training matches. Maximize 35 × net hits gained − change in additions, subject to round losses, group regressions and budget. Skip nonpositive gains. Allow savings of at least 25 passages without losses. PERFITRSI checks development pairs. KEE records versions without promotion.
 
-五折按发行人隔离，各折单独重拟合 V2 和五代规则。折外结果只报告，不用于选策略。五轮全部冻结后才读取压力题做本轮对照。独立 Python 进程沿用原验收器核对 V2、候选引用和预算，另要求相较 V2 各组不退步、不增加总追加量。规则匹配特征代码共享，不是独立权限域。
+Refit V2 and all five generations separately in each of five issuer-disjoint folds. Report out-of-fold results without using them for selection. Access stress questions only after freezing all generations. A separate Python process reuses the verifier for V2, candidate references and budget, requiring no group regression or increase in total additions versus V2. It shares matching code and permissions.
 
-## 逐轮比较
+## Round comparison
 
-| 版本 | 开发拟合 /883 | 发行人五折 /883 | 压力命中 /6,223 | 完整率 | 追加片段 | 相比 V2 修复 / 丢失 |
+| Version | Development fit /883 | Five issuer folds /883 | Stress hits /6,223 | Coverage | Extra passages | Fixed / lost vs V2 |
 |---|---:|---:|---:|---:|---:|---:|
-| V2 | 717 | 711 | 4885 | 78.50% | 4003 | 基线 |
+| V2 | 717 | 711 | 4885 | 78.50% | 4003 | Baseline |
 | 1 | 717 | 712 | 4878 | 78.39% | 3762 | 0 / 7 |
 | 2 | 717 | 710 | 4867 | 78.21% | 3551 | 0 / 18 |
 | 3 | 720 | 707 | 4872 | 78.29% | 4147 | 7 / 20 |
 | 4 | 720 | 703 | 4846 | 77.87% | 3633 | 1 / 40 |
 | 5 | 720 | 702 | 4844 | 77.84% | 3488 | 1 / 42 |
 
-## 每轮新增规则
+## New rules
 
-1. 变化类问题且已命中表头：不再补查。相较 V2 节省 241 条，损失 7 题。
-2. 平均值问题且表格不超过 8 行：改补合计行，未找到就跳过。相较第 1 轮再损失 11 题。
-3. 变化类问题且已命中两行数据：用词项匹配补查。相较第 2 轮修复 7 题、损失 2 题，多追加 596 条。
-4. 有未选表前文且命中两行数据：跳过补查。覆盖部分第 3 轮规则，少追加 514 条，但损失 26 题，是最大单轮回退。
-5. 合计类问题且提到单位：改补合计行。相较第 4 轮修复 1 题、损失 3 题。
+1. Skip extra retrieval for change questions with a table header hit. Saved 241 passages and lost 7 questions versus V2.
+2. For averages on tables of at most 8 rows, add the total row if present. Lost another 11 questions versus round 1.
+3. For change questions with two row hits, add a term match. Fixed 7, lost 2 and added 596 passages versus round 2.
+4. Skip retrieval when an unselected preamble and two data hits coexist. Partially overrode round 3, saving 514 passages but losing 26 questions, the largest single-round regression.
+5. Add the total row for total questions mentioning units. Fixed 1 and lost 3 versus round 4.
 
-最终相较 V2，纯表格 3,251 → 3,226，混合 447 → 431，纯正文 1,187 不变。其他发行人子集 164 → 165，与前三组重叠。少 515 条追加（12.87%），净少 41 题（0.66 个百分点）。原有缺失源引用的 1 道题仍保留。V2 本身也未过生产验收。
+Compared with V2, table-only hits fell from 3,251 to 3,226, mixed from 447 to 431 and text stayed at 1,187. The overlapping other-issuer subset rose from 164 to 165. Saving 515 additions (12.87%) cost 41 net hits (0.66 percentage points). The 1 missing-source case remains. V2 itself lacks production acceptance.
 
-训练集的节约不保证能迁移。后续应把折外结果作为继续继承规则的条件，并另外预留新发行人盲测。本次没有用压力集挑选下一代或重新调参。
+Training savings may not transfer. Require out-of-fold performance for inheritance and reserve fresh issuers for a blind test. This run did not use stress results for selection or retuning.
 
-## 本地记录
+## Local records
 
-入口 evolve_five.py（有且仅有五轮；已有 results/five-rounds/ 时拒绝再次启动）。运行依赖见 V2 报告。输出目录中的 generation-1.json 至 generation-5.json 为逐轮候选及父版本；freeze.json 为冻结清单，predictions.json 为候选 ID，comparison.json 为对照结果。摘要：6b13b531e519d4ca80f172d66b02b7ed649369774ad025bb190a352843fdbda0。原始数据和本地结果未纳入 Git。
+`evolve_five.py` runs exactly five rounds and refuses an existing `results/five-rounds/`. See V2 for dependencies. Files `generation-1.json` through `generation-5.json` contain candidates and parents, `freeze.json` the manifest, `predictions.json` candidate IDs and `comparison.json` the comparison. Digest `6b13b531e519d4ca80f172d66b02b7ed649369774ad025bb190a352843fdbda0`. Raw data and local results stay outside Git.

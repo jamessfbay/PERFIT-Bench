@@ -1,81 +1,81 @@
-# 启发式学习：七阶段离线验收
+# Seven-stage offline evaluation of heuristic learning
 
-只读回放，不连接生产决策队列、外部客户或付费模型。没有改动 NOX 的授权、审批、事实验证或完成条件。原策略不变，候选 **HOLD**。本地 results/heuristics/ 保留首轮结果，本版写入 results/heuristics-v2/，均不包含在 Git 中。
+Read-only replay without production queues, customers or paid models. NOX authorization, approval, fact checks and completion criteria stayed fixed. The original policy remains active and the candidate is on **HOLD**. Local results/heuristics/ holds round one and results/heuristics-v2/ this version. Neither directory is in Git.
 
-## 第二轮：缺口优先级与补查预算
+## Round two — prioritizing gaps and budgeting extra retrieval
 
-沿用首轮数据做回归，不是新盲测。目标是减少不必要的追加，同时保留更多有标注依据的必要证据。成本只统计返回的额外片段数，不是付费次数、运行时间或 token。两轮都是在已有的至多五条上追加至多一条。
+Reuse round-one data for regression testing. Reduce unnecessary retrieval while preserving annotated evidence. Count extra returned passages only, excluding fees, runtime and tokens. Both rounds add at most one passage to at most five existing results.
 
-| 轮次 | 结果 |
+| Stage | Result |
 |---|---|
-| 1 识别 | 883 题按发行人分五折。训练折的召回不低于旧规则时优先精度、再召回、再高阈值。各折均选 2。折外精度 22.99% → 32.63%，召回 55.30% → 64.52% |
-| 2 补查 | 保留原对照，规则自适应 684/883，追加 522 条；固定前文 682/883，追加 589 条 |
-| 3 注册 | 两个候选重复回放，零重复版本；第二版策略及阈值另存 KEE，不覆盖首轮 |
-| 4 配对 | 五个单动作的命中数不变：666、682、688、677、697；按可见信号重新分组 |
-| 5 选组合 | 全开发集 717/883，追加 547 条；发行人五折 711/883，追加 520 条（旧版 693/883、698 条） |
-| 6 压力评测 | 从原始页面重新计算阈值信号和每个候选追加项。新版较上一版修复 185 题、损失 72 题，净增 113；少追加 1,194 条。仍 HOLD |
-| 7 经营反馈 | 16 个结算月重跑，结果与首轮相同。滚动策略在 2011 年与固定频次持平，不计为收入提升 |
+| 1 Detection | Split 883 questions into five issuer folds. Require training recall at least as high as the old rule, then maximize precision, recall and threshold in order. All folds selected 2. Out-of-fold precision 22.99% → 32.63%, recall 55.30% → 64.52% |
+| 2 Retrieval | Keep original controls. Adaptive rules covered 684/883 with 522 additions, fixed preamble 682/883 with 589 |
+| 3 Registration | Replaying two candidates created zero duplicate versions. KEE stores the new policy and threshold separately |
+| 4 Pairing | Single-action hits remained 666, 682, 688, 677 and 697. Regroup by observable signals |
+| 5 Combination | Full development 717/883 with 547 additions. Five issuer folds 711/883 with 520 additions (previously 693/883 with 698) |
+| 6 Stress | Recompute signals and additions from original pages. Fixed 185 and lost 72 versus the prior version, gaining 113 with 1,194 fewer additions. HOLD |
+| 7 Business feedback | Replayed 16 settled months with identical results. Rolling selection tied fixed frequency in 2011. No revenue gain established |
 
-**缺口评分与执行分离。** 命中数据行数为 0、1 或 5，问题涉及比例，缺至少两个关键词，比例问题存在候选合计行，各加 1 分。分数只用于标记，不是置信度或执行许可。6,223 题上精度 27.57% → 35.95%，召回 57.45% → 63.51%，误报 2,664 → 1,997，漏报 751 → 644。误报仍偏高。
+**Gap detection.** Add 1 each for 0, 1 or 5 data row hits, a ratio question, at least two missing keywords, and an available total row for a ratio question. The score flags gaps without estimating confidence or authorizing action. Across 6,223 questions, precision rose 27.57% → 35.95%, recall 57.45% → 63.51%, false positives fell 2,664 → 1,997 and misses 751 → 644. False positives remain high.
 
-**开发集成本约束。** 根据合计候选、已有数据行数和前文可用性分成六组。每组动作至少净修复两题、没有退步、每净修复一题最多追加 50 条。若 PERFITRSI 首选超出训练折固定相邻行追加量的 90%，穷举剩余可行组合，优先修复数、其次低成本，始终保留不追加。90% 是训练预算，不保证未知批次满足相同比例。
+**Development budget.** Form six groups by total candidates, existing row count and preamble availability. Require at least two net fixes per group action, zero regressions and at most 50 additions per net fix. If PERFITRSI's first choice exceeds 90% of fixed adjacent-row additions on the training fold, enumerate remaining feasible combinations, maximizing fixes then minimizing cost. Always allow no addition. The 90% training budget cannot guarantee the same ratio on unseen batches.
 
-| 金标分组 | 题数 | 固定相邻行 | 首轮组合 | 第二轮组合 |
+| Gold group | Questions | Fixed adjacent | Round one | Round two |
 |---|---:|---:|---:|---:|
-| 全部 | 6223 | 4702 | 4772 | 4885 |
-| 纯表格 | 3901 | 3144 | 3136 | 3251 |
-| 混合 | 868 | 371 | 449 | 447 |
-| 纯正文 | 1454 | 1187 | 1187 | 1187 |
-| 其他发行人（重叠子集） | 210 | 165 | 165 | 164 |
-| 额外片段 | | 4814 | 5197 | 4003 |
+| All | 6223 | 4702 | 4772 | 4885 |
+| Table | 3901 | 3144 | 3136 | 3251 |
+| Mixed | 868 | 371 | 449 | 447 |
+| Text | 1454 | 1187 | 1187 | 1187 |
+| Other issuers (overlap) | 210 | 165 | 165 | 164 |
+| Additions | | 4814 | 5197 | 4003 |
 
-**验收。** 保留原条件，另要求各切片不低于上一版组合，且检测精度和召回不降低。混合题少两题、其他发行人少一题、一个无效标注仍存在。原始页没有对应 ID 时不修补金标。下一轮应在新数据上验证需要单位和定义的题，不能按评测结果反向硬编码路由。
+**Acceptance.** Keep prior requirements and prohibit regressions in each slice, detection precision and recall. Mixed lost two hits and other issuers one. One invalid annotation remains. Never repair missing source IDs in gold data. Test questions requiring units and definitions on fresh data without hard-coding evaluation outcomes.
 
-## 第一轮记录（历史对照）
+## Round one historical control
 
-## 数据与方法
+## Data and methods
 
-- 基线为 [FinQA](https://github.com/czyssrs/FinQA) 已冻结 Numeric 候选（最多五条）。按 [前轮实验](FOLLOWUP.zh-CN.md) 准备原始 dev/test/train、numeric-dev.json、numeric-stress.json 和三份 lock 文件。开发 883 题；补充评测沿用训练分区去重后的 6,223 题，已使用过，非盲测。按金标证据 ID 是否全部出现评分。检索不读标准答案。不能推断数值答案、最终决策或盈利。
-- 一个 probe 表示实际多返回一个原页面片段，不是网络请求、推理 token 或耗时。已有候选只追加、不挤出，因此相对原始五条零退步是集合性质。新旧方法不等预算。候选和固定补相邻行都允许至多一次追加，并另计真实追加数。
-- 经营验证用 [UCI Online Retail II](https://archive.ics.uci.edu/dataset/502/online+retail+ii) 和 [Online Retail](https://archive.ics.uci.edu/dataset/352/online+retail) 两个历史切片。原始 ZIP 固定 SHA-256。无线上干预或因果推断。
+- Start from frozen [FinQA](https://github.com/czyssrs/FinQA) Numeric candidates (up to five). Follow the [previous experiment](FOLLOWUP.zh-CN.md) to prepare raw dev/test/train, numeric-dev.json, numeric-stress.json and three locks. Development has 883 questions. The 6,223 deduplicated training questions were previously used. Score complete annotated ID coverage. Retrieval cannot see answers. No inference about numeric correctness, decisions or profit follows.
+- A probe returns one more original page passage. It measures neither requests, tokens nor time. Append without displacement, guaranteeing zero regression against the initial five by inclusion. Old and new budgets differ. Candidates and fixed adjacent retrieval each allow one addition and record actual counts.
+- Business validation replays historical [UCI Online Retail II](https://archive.ics.uci.edu/dataset/502/online+retail+ii) and [Online Retail](https://archive.ics.uci.edu/dataset/352/online+retail) slices with pinned ZIP SHA-256 digests. No live intervention or causal inference.
 
-### 首轮结果
+### First-round results
 
-| 阶段 | 实现及评测 | 结论 |
+| Stage | Implementation and evaluation | Conclusion |
 |---|---|---|
-| 1 缺口识别 | LLM-KG 的 kg-evidence-probe 检查原页年份、合计和表前文。TP 120、FP 402、TN 264、FN 97；精度 22.99%，召回 55.30% | 仅提示，不能作为否决规则 |
-| 2 自适应补查 | NOX 只读控制器：先补合计，再表前文，再缺失年份词项，否则保留。固定补前文 682/883，589 条；自适应 684/883，522 条 | 少 67 条，净增 2 题 |
-| 3 注册 | KEE 新增 kee-heuristics，候选和评测均写版本。两条策略各重复注册一次，额外版本 0。单测覆盖过期父版本、幂等冲突、撤销、非法 apply 和篡改 | 仅 experimental/evaluated/withdrawn，不允许授予生产权限 |
-| 4 配对回放 | PERFITRSI error-target：保留 666，前文 682，合计 688，关键词 677，相邻行 697；追加量分别 0、589、157、822、657 | 没有任何策略达到错误减半；不代表真实业务干预因果效应 |
-| 5 策略组合 | PERFITRSI scoped-route 按六种检索状态分组，开发退步预算为零，同分优先低成本。全开发拟合 707/883，发行人哈希五折 693/883 | 五折少于固定相邻行 697；不可依赖拟合成绩 |
-| 6 独立评分 | 冻结后用独立 Python 进程从源页重算分组、所有策略追加 ID 和金标覆盖。与固定相邻行比修复 116、退步 46 | 表格净减 8、多追加 383、无效标注 1，保持 HOLD |
-| 7 经营回流 | BI next_strategy 使用最近六个已结算观察月的同预算配对结果，冷启动按最近购买。16 个月按先选再结算的顺序写 KEE | 2011 年持平最强固定基线，不能认定有商业增益 |
+| 1 Gap detection | LLM-KG kg-evidence-probe checks years, totals and preambles. TP 120, FP 402, TN 264, FN 97. Precision 22.99%, recall 55.30% | Advisory only, no veto |
+| 2 Adaptive retrieval | NOX read-only controller prioritizes totals, preamble, missing year terms, then keeping results. Fixed preamble 682/883 with 589 additions, adaptive 684/883 with 522 | 67 fewer additions and 2 net hits gained |
+| 3 Registration | KEE's kee-heuristics versions candidates and evaluations. Repeating both registrations created 0 extra versions. Unit tests cover stale parents, idempotency conflicts, withdrawal, invalid apply and tampering | Only experimental/evaluated/withdrawn. No production grants |
+| 4 Paired replay | PERFITRSI error-target hit counts for keep, preamble, total, keyword and adjacent row were 666, 682, 688, 677 and 697 with 0, 589, 157, 822 and 657 additions | No policy halved errors or established causal business impact |
+| 5 Combination | PERFITRSI scoped-route groups six retrieval states with zero development regression budget and lower-cost tie breaks. Full fit 707/883, five issuer hash folds 693/883 | Below fixed adjacent's 697 out of fold. Fit alone is unreliable |
+| 6 Independent scoring | After freeze a separate Python process recomputes groups, extra IDs and gold coverage from source pages. Fixed 116 and lost 46 versus fixed adjacent | Tables lost 8 net hits, 383 extra passages and 1 invalid annotation. HOLD |
+| 7 Business feedback | BI next_strategy uses equal-budget pairs from the latest six settled months and recency at cold start. Write 16 months to KEE with selection before settlement | Tied the strongest fixed baseline in 2011. No established business gain |
 
-### 第六轮分组
+### Stage six groups
 
-| 分组 | n | 原始 | 第二轮规则 | 固定相邻行 | 组合 |
+| Group | n | Original | Stage two rule | Fixed adjacent | Combined |
 |---|---:|---:|---:|---:|---:|
-| 全部 | 6223 | 4458 | 4642 | 4702 | 4772 |
-| 纯表格 | 3901 | 2919 | 2961 | 3144 | 3136 |
-| 表格与正文 | 868 | 352 | 494 | 371 | 449 |
-| 纯正文 | 1454 | 1187 | 1187 | 1187 | 1187 |
-| 其他发行人（有重叠） | 210 | 158 | 161 | 165 | 165 |
-| 额外片段数 | | 0 | 3663 | 4814 | 5197 |
+| All | 6223 | 4458 | 4642 | 4702 | 4772 |
+| Table | 3901 | 2919 | 2961 | 3144 | 3136 |
+| Mixed | 868 | 352 | 494 | 371 | 449 |
+| Text | 1454 | 1187 | 1187 | 1187 | 1187 |
+| Other issuers (overlap) | 210 | 158 | 161 | 165 | 165 |
+| Additions | | 0 | 3663 | 4814 | 5197 |
 
-金标分组只用于验收；路由不使用题型金标。RE/2010/page_120.pdf-2 的 text_-1 没有有效源 ID，计入分母并标记，不替数据作者纠正。压力评测下，组合对纯正文增加 1,006 条却无净命中，后续应先在新开发集验证跳过无效补查的策略。验收要求所有切片不退步、整体优于固定相邻行、实际追加量不超对照且无标签异常。
+Reserve gold types for evaluation. Flag text_-1 for RE/2010/page_120.pdf-2 as missing a valid source ID and retain it in the denominator without correcting the annotation. The combination added 1,006 text passages without net gains. Test skipping wasteful retrieval on new development data. Require no slice regressions, better overall results than fixed adjacent, no extra cost over control and no label anomalies.
 
-### 第七轮经营回流
+### Stage seven business feedback
 
-按每年 4 至 11 月、每月 100 个名额、前 90 天正向订单排序，结算指标为当月再次出现有效订单。对截断位置并列客户取预期命中，所以有小数。策略以可用时间为界、拒绝不完整的配对、相同月重复不累加、冲突拒绝。2011 年沿用上一年已结算观察月，不重置。月份间可能有相同客户。回流的是完整历史数据可观察到的三种排名结果，不适用于只知道被触达用户结果的在线场景。
+Each April–November, allocate 100 monthly slots by positive orders in the previous 90 days. Count a new valid order that month as a hit. Fractional hits reflect expected values for ties at the cutoff. Enforce availability, reject incomplete pairs and conflicts, and avoid double counting months. Carry previous settled months into 2011. Customers can recur. Feedback covers all three historical rankings and assumes full outcomes, unlike online data limited to contacted users.
 
-| 年份 | 最近购买 | 频次 | 频次再最近购买 | 滚动学习 |
+| Year | Recency | Frequency | Frequency then recency | Rolling learning |
 |---|---:|---:|---:|---:|
 | 2010 / 800 | 344.462 | 663.913 | 655.800 | 622.569 |
 | 2011 / 800 | 351.046 | 698.413 | 694.743 | 698.413 |
 
-## 复现
+## Reproduction
 
-同级目录包含 LLM-KG、LLM-KEE、PERFITRSI、NOX、BI。使用 Rust 1.98、NOX 已安装的 tsx、Node 24、PERFIT-Bench 现有 Python 环境。从 PERFIT-Bench 执行：
+Use sibling LLM-KG, LLM-KEE, PERFITRSI, NOX and BI with Rust 1.98, NOX's installed tsx, Node 24 and the existing PERFIT-Bench Python environment. Run from PERFIT-Bench.
 
 ```sh
 cargo +1.98.0 build --locked --manifest-path ../LLM-KG/Cargo.toml --bin kg-evidence-probe
@@ -85,9 +85,9 @@ cargo +1.98.0 build --locked --release --manifest-path ../PERFITRSI/Cargo.toml -
 .venv/bin/python heuristics.py
 ```
 
-单独复跑指定轮次：`.venv/bin/python heuristics.py 4 5 6`。需保留前置结果。NODE 变量可指定 Node 24 可执行路径。也可以从 BI 按月调用 services/api/app/strategy_feedback.py 的 next_strategy，传入 month、available、slots、hits 和 as_of，返回仅供审核的策略；没有后台调度。
+Rerun selected stages with `.venv/bin/python heuristics.py 4 5 6`, keeping prerequisites. NODE may specify a Node 24 executable. BI can call next_strategy in services/api/app/strategy_feedback.py monthly with month, available, slots, hits and as_of. Results require review. No background scheduling.
 
-- phase1.json 至 phase7.json 为逐轮报告；training.json 是开发配对，phase7.json 记录每月选策、结算及 KEE 版本引用。
-- KEE 在 results/heuristics-v2/.llm_kee/heuristics 隔离目录逐条锁定、原子写版本。history 读历史；withdraw 必须传当前 parent 摘要、新 key、id 和 64 位十六进制 reference。撤销后旧评测不能用于该候选重放。
-- 第六轮的 phase6.json 包含 manifest 和 predictions 的摘要。在独立评分进程执行 `.venv/bin/python -I accept_heuristics.py results/heuristics/manifest-<M>.json <M> results/heuristics/predictions-<P>.json --require-pass`；将 M 和 P 替换为对应摘要。退出码 2 表示候选未通过，异常输入会报错。清单含本机二进制哈希，不同构建可能不同。
-- 这是进程级复核，不是受权限隔离的生产签名服务。评分端应在单独权限域持有可信清单、全新数据和验收代码。即便筛选通过也只允许进入下一轮独立验证。
+- phase1.json through phase7.json report each stage. training.json stores development pairs. phase7.json records monthly selection, settlement and KEE version references.
+- KEE locks individual records and writes versions atomically in results/heuristics-v2/.llm_kee/heuristics. Read with history. For withdraw provide current parent digest, new key, id and a 64-character hexadecimal reference. Prior evaluations cannot replay withdrawn candidates.
+- phase6.json records manifest and predictions digests. Run `.venv/bin/python -I accept_heuristics.py results/heuristics/manifest-<M>.json <M> results/heuristics/predictions-<P>.json --require-pass` in a separate scoring process with digests M and P. Exit 2 means candidate rejection. Invalid inputs raise errors. Local binary hashes can differ across builds.
+- This process-level check lacks production signing and permission isolation. Keep trusted manifests, fresh data and acceptance code under separate permissions. Passing permits only further independent validation.

@@ -1,39 +1,39 @@
-# V3：扩大候选与补证预算对照
+# V3 candidate expansion and supplemental retrieval budgets
 
-状态：**HOLD**。没有替换 V2，没有继续五代搜索，也没有修改线上策略。本次测的是同页 FinQA 标注证据 ID 是否全部覆盖，不是答案、决策或经营成果。6,223 题为已使用过的训练分割压力集，不是新盲测。原始数字检索至多五条。
+**HOLD.** V2 remains in place. The five-generation search stopped and live policies stayed unchanged. Measure coverage of all annotated FinQA IDs on the supplied page only. Answers, decisions and commercial results are outside scope. The 6,223 training-split stress questions were used previously. Initial numeric retrieval returns up to five items.
 
-## 方法
+## Method
 
-- LLM-KG 的 kg-recovery 批量读取问题、表前文、表后文、表格和初排 ID，拒绝额外字段。为同页其余非空行/段生成数值、词项、年份、总计、位置等特征。不是跨页采集。
-- 在 883 道开发题上用稀疏逻辑回归学习缺失证据相关性。按发行人五折，每折重训排序器并调用原 NOX 控制器与 PERFITRSI 重建 V2 折外对照。每折预算独立。模型评分用于相对排序，不是校准的成功概率。
-- 重排一条/两条：保留数字初排，不保留 V2 的补查结果。按全批分数分配 V2 原补查总额，每题至多一条或两条。属于批量离线评测，不具备单请求在线预算语义。
-- 增量：保留 V2 结果，排除已选项后多取一条。等量对照按页面输入顺序（前文、后文、表行）取第一条剩余材料。两者都不删除原证据，零丢失是集合包含关系的结果，不保证更长上下文中的答案不退步。
-- 冻结开发权重、代码及二进制摘要后回放。V2 原验收器复核旧数据，PERFITRSI 对照逐题修复与丢失。开发折外或压力集有丢失、分组退步、无净收益、额外开销、无效引用都会阻止继承。即使通过也仅可进入新盲测。
+- LLM-KG's kg-recovery reads batches of questions, text before and after tables, tables and initial IDs. It rejects extra fields and derives numeric, term, year, total and position features for remaining nonempty rows and paragraphs on that page only.
+- Fit sparse logistic regression for missing evidence relevance on 883 development questions. Retrain per issuer fold across five folds and reconstruct V2 out-of-fold controls with the original NOX controller and PERFITRSI. Budget each fold separately. Scores express relative rank without probability calibration.
+- Rerank one or two items. Keep initial numeric results and replace V2 additions. Allocate V2's total supplemental budget by batch score, capped at one or two per question. This offline allocation cannot enforce online per-request budgets.
+- Incremental retrieval keeps V2 and adds one unselected item. The matched control takes the first remaining item in page order (preamble, following text, rows). Both retain all existing evidence. Zero losses follow from set inclusion. Longer contexts may still degrade answers.
+- Replay after freezing development weights, code and binary digests. V2's verifier checks old data. PERFITRSI compares fixes and losses per question. Any losses, group regression, nonpositive gains, added cost or invalid references on out-of-fold development or stress block inheritance. Passing only qualifies for fresh blind testing.
 
-## 实测
+## Measurements
 
-| 方案 | 开发折外完整 /883 | 压力完整 /6223 | 完整率 | 修复 / 丢失（相对 V2） | 追加 ID |
+| Method | Complete out of fold /883 | Complete stress /6223 | Coverage | Fixed / lost vs V2 | Added IDs |
 |---|---:|---:|---:|---:|---:|
 | V2 | 711 | 4885 | 78.50% | 0 / 0 | 4003 |
-| 重排最多一条 | 715 | 4953 | 79.59% | 189 / 121 | 4003 |
-| 重排最多两条 | 711 | 4934 | 79.29% | 196 / 147 | 4003 |
-| V2 + 文档顺序 | 719 | 4930 | 79.22% | 45 / 0 | 10226 |
-| V2 + 学习排序 | 748 | 5208 | 83.69% | 323 / 0 | 10226 |
+| Rerank up to one | 715 | 4953 | 79.59% | 189 / 121 | 4003 |
+| Rerank up to two | 711 | 4934 | 79.29% | 196 / 147 | 4003 |
+| V2 + page order | 719 | 4930 | 79.22% | 45 / 0 | 10226 |
+| V2 + learned ranking | 748 | 5208 | 83.69% | 323 / 0 | 10226 |
 
-| 压力分组 | V2 | 重排一条 | 重排两条 | 文档顺序 | 学习增量 |
+| Stress group | V2 | Rerank one | Rerank two | Page order | Learned addition |
 |---|---:|---:|---:|---:|---:|
-| 表格 /3901 | 3251 | 3356 | 3340 | 3252 | 3508 |
-| 表格与正文 /868 | 447 | 410 | 407 | 475 | 512 |
-| 正文 /1454 | 1187 | 1187 | 1187 | 1203 | 1188 |
-| 其他发行人 /210（重叠） | 164 | 170 | 169 | 164 | 178 |
+| Table /3901 | 3251 | 3356 | 3340 | 3252 | 3508 |
+| Mixed /868 | 447 | 410 | 407 | 475 | 512 |
+| Text /1454 | 1187 | 1187 | 1187 | 1203 | 1188 |
+| Other issuers /210 (overlap) | 164 | 170 | 169 | 164 | 178 |
 
-V2 的 1,338 个失败中，按原数字初排计算，932 题缺一条有效证据、405 题缺多条、1 题引用无效。学习增量分别修复 284、39、0 题。还剩 1,015 个失败，距十分之一错误目标（不超过 133 个）还需净修复 882 题。片段数不是 token、延迟或金额。
+Of V2's 1,338 failures, initial numeric retrieval missed one valid item in 932 cases and several in 405. Another 1 had an invalid reference. Learned additions fixed 284, 39 and 0 respectively. Of 1,015 remaining failures, reaching one tenth of the original errors (at most 133) requires 882 more net fixes. Passage counts do not measure tokens, latency or money.
 
-事后预算分析：按冻结排序器对每题第一条剩余候选的分数排序，额外给前 10%、25%、50%、100% 的题补证，分别追加 622、1555、3111、6223 条，修复 53、124、231、323 题。这些比例未做独立盲测，不用于选生产阈值。下一步应独立验证文本召回、互补证据对排序，以及对原 V2 增益的预测。
+Post hoc, rank questions by the frozen score of the first remaining candidate. Supplementing the top 10%, 25%, 50% and 100% added 622, 1555, 3111 and 6223 items and fixed 53, 124, 231 and 323 cases respectively. These fractions lack blind validation and cannot set production thresholds. Independently test text recall, complementary evidence pair ranking and predicted gains over V2.
 
-## 复现
+## Reproduction
 
-需要现有 [V2 冻结输入和环境](HEURISTICS.zh-CN.md)。从 PERFIT-Bench 运行，NODE 指向支持 tsx 的 Node 24。输出仅写 results/recovery-v3，使用排他创建；已有报告时可直接运行最后一条诊断，重新实验应在独立副本中进行。二进制摘要因构建而异。
+Use the [frozen V2 inputs and environment](HEURISTICS.zh-CN.md). Run from PERFIT-Bench with NODE pointing to Node 24 with tsx support. Create `results/recovery-v3` exclusively. For existing reports run only the last diagnostic. Repeat experiments in separate copies. Binary digests vary by build.
 
 ```sh
 cargo +1.98.0 test --manifest-path ../LLM-KG/Cargo.toml --release --locked --bin kg-recovery
@@ -44,4 +44,4 @@ cargo +1.98.0 build --manifest-path ../LLM-KG/Cargo.toml --release --locked --bi
 .venv/bin/python recovery_budget.py
 ```
 
-本次 freeze 摘要：a45c2f1c9823f66dca45cd4025377d62e86bd4f7a02bf3cecda6a4ef8bc08d90。本地文件为 freeze.json、predictions.json、comparison.json。评测与训练共享本地权限域，不是生产签名或独立盲测。
+Freeze digest `a45c2f1c9823f66dca45cd4025377d62e86bd4f7a02bf3cecda6a4ef8bc08d90`. Local files are `freeze.json`, `predictions.json` and `comparison.json`. Evaluation and training share local permissions. No production signature or independent blind test was obtained.
